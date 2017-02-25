@@ -1,0 +1,60 @@
+# Introduction
+
+This tutorial describes how to use Depager with GQRX, GNUradio or rtl_fm. The tutorial makes the following assumptions:
+* You have installed GNUradio/GQRX or rtl_fm
+* You are familiar with the UNIX command line
+* You have built depager
+
+# Theory of Operation
+
+Depager expects the input sample stream to be a stream of 16-bit signed PCM samples. Once you get the sample stream to this state, Depager has the ability to resample the input stream to be the required 16kHz sample rate needed for FLEX decoding.
+
+The resampler in Depager is a polyphase rational resampler. This means that the target sample rate must be described as a multiplication by an integer factor by the input sample rate, and a division by another integer factor, i.e.:
+
+```
+         Interpolate * F_in
+F_out =  ------------------
+              Decimate
+```
+
+For example, if your input sample rate is 48kHz, and the desired output sample rate is 16kHz, the interpolation factor will be 16, while the decimation factor will be 48, since `16 * 48000/48 = 16000`.
+
+When you are configuring Depager, you need to specify the interpolation factor (`-I`) and your decimation factor (`-D`) on the command line, so it knows what to expect.
+
+## The Filter
+
+In order to perform the decimation process, you must provide a filter kernel. This filter must be a low pass filter, whose stop band is at most `min(F_in, F_out)`, as to avoid aliasing and images.
+
+A sample filter kernel is included for resampling from 25kHz to 16kHz (`etc/resampler_filter.json`). A script, `scripts/design_interpolation_filter.py` can help design additional filters. This script uses GNUradio to actually design the filter. The resulting filter definition is dumped to the console, and can be piped to a file for use with depager. Run `scripts/design_interpolation_filter.py` for a list of arguments.
+
+# Configuring Depager
+
+Depager expects information about the input sample stream, the center frequency of the pager stream (this is for reference only), and the source for the raw input samples. For most users, the basic arguments will be:
+
+* `-D [decimation]` The decimation factor
+* `-I [interpolation]` The interpolation factor
+* `-F [filter file]` The filter definition, which can be generated using `scripts/design_interpolation_filter.py`.
+* `-S [input sample rate]` The input sample rate of the provided sample source
+* `-f [center frequency]` The actual center frequency of the pager channel (for housekeeping only)
+
+The final argument is always the source of the samples. This could be a file or a FIFO.
+
+# Sourcing Demodulated Samples from GQRX
+
+GQRX has the ability to export filtered PCM samples over UDP. If you were doing this just from localhost, you can use netcat to grab the samples and pump them out to stdout. Assuming that you've configured GQRX to output its demodulated audio stream as a 48kHz sample stream, and that the samples are to be sent to UDP port 7355, you could invoke depager as follows:
+
+```
+nc -l -u localhost 7355 | depager -D 48 -I 16 -F etc/resampler_filter.json -S 48000 -f 931937500 /dev/stdin
+```
+
+When you select 'UDP' as the output target for GQRX, you should start seeing pages being decoded. Make sure you have set a 25kHz wide filter with NFM demodulation for this to work correctly, though.
+
+# Sourcing Demodulated Samples from `rtl_fm`
+
+Using Depager with RTL_FM is similar to working with GQRX. However, instead of invoking netcat, you can invoke RTL_FM directly:
+
+```
+rtl_fm -f 929.8375M -s 25000 -p -19 | depager -D 25 -I 16 -F etc/resampler_filter.json -S 25000 -f 929837500 /dev/stdin
+```
+
+The details of using RTL_FM are beyond the scope of this guide, but have a look at [the rtl_fm guide](http://kmkeen.com/rtl-demod-guide/) for more information.
