@@ -1,8 +1,3 @@
-# The Standard Library
-
-This is the repository for the Software Defined Radio/DSP-focused version of
-The Standard Library, or TSL.
-
 # Building
 
 You will need Python installed. Invoke `./waf configure` to configure the build,
@@ -15,13 +10,37 @@ The applications will end up in `build/release/bin`. Just invoke them in the usu
 The TSL currently depends on:
  * Linux
  * ConcurrencyKit (https://github.com/concurrencykit/ck)
- * libjansson
- * librtlsdr
+ * libjansson (most distributions have a package)
+ * librtlsdr (most distributions have a package)
 
 As well, some scripts will use GNUradio (since reimplementing Parks-McClelland
 would be just a waste of time!).
 
 If you're deploying MultiFM or Depager to an embedded device (such as a Raspberry Pi), you do not need to have GNUradio or similar present.
+
+### On Debian/Raspbian/Ubuntu
+To perform the minimal build:
+
+1. Install Build Dependencies from `apt`:
+   ```
+   sudo apt-get install build-essential git librtlsdr-dev libjansson-dev
+   ```
+
+2. Build ConcurrencyKit:
+   ```
+   git clone https://github.com/concurrencykit/ck.git
+   cd ck
+   ./configure && make && sudo make install
+   ```
+
+3. Check out tsl-sdr:
+   ```
+   git clone https://github.com/pvachon/tsl-sdr.git
+   cd tsl-sdr
+   ./waf configure && ./waf build
+   ```
+
+This will leave you with `multifm` and `depager` in `build/release/bin`.
 
 # Tools
 
