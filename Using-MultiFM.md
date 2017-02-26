@@ -1,0 +1,140 @@
+# Introduction
+
+MultiFM is a fairly complex tool for building channelizing radio front-ends. Given a wideband chunk of the spectrum, MultiFM can extract multiple narrowband subchannels from that spectrum. MultiFM has been designed to work efficiently on medium-sized systems (such as a Raspberry Pi) running Linux.
+
+Some basic optimization has been done for ARM, using NEON primitives to perform some compute-intensive actions (i.e. around the filtering operation and data ingest). There are plenty of opportunities to improve on this, though. All operations in MultiFM (except for the `atan2(3)` operation performed in FM demodulation) are done using fixed point arithmetic.
+
+# Supported SDR Receivers
+
+Currently only the RTL-SDR is supported. This will change soon: Airspy support is underway. Other platforms will be added as requested.
+
+# Starting MultiFM
+
+MultiFM is started by specifying one or more configuration JSON files on its command line. If, for example, you wanted to use the MultiFM configuration from the examples in etc:
+
+```
+multifm etc/multifm.json etc/flex_25khz_lpf.json
+```
+
+In this case, the configuration is split into two files (multifm.json with the receiver configuration and channel configuration, flex_25khz_lpf.json with the low-pass filter to be used in decimation).
+
+# Theory of Operation
+
+MultiFM takes a filter kernel, applies it to a wideband stream of samples, decimating the results. This section needs to be fleshed out a lot more.
+
+# Annotated Example Configuration
+
+The following is the sample configuration we're going to work from.
+
+```
+{
+  "deviceIndex" : 0,
+  "dBGain" : 10.0,
+  "sampleRateHz" : 1000000,
+  "centerFreqHz" : 929500000,
+  "nrSampBufs" : 16,
+  "decimationFactor" : 40,
+  "channels" : [
+    {
+      "outFifo" : "/home/pi/ch7.out",
+      "chanCenterFreq" : 929838000
+    },
+    {
+      "outFifo" : "/home/pi/ch6.out",
+      "chanCenterFreq" : 929538000
+    },
+    {
+      "outFifo" : "/home/pi/ch5.out",
+      "chanCenterFreq" : 929388000
+    },
+    {
+      "outFifo" : "/home/pi/ch4.out",
+      "chanCenterFreq" : 929938000
+    },
+    {
+      "outFifo" : "/home/pi/ch3.out",
+      "chanCenterFreq" : 929362000
+    },
+    {
+      "outFifo" : "/home/pi/ch2.out",
+      "chanCenterFreq" : 929662500
+    },
+    {
+      "outFifo" : "/home/pi/ch1.out",
+      "chanCenterFreq" : 929638000
+    },
+    {
+      "outFifo" : "/home/pi/ch0.out",
+      "chanCenterFreq" : 929612000
+    }
+  ]
+}
+```
+
+## `deviceIndex` - the Device ID
+
+This is used by `librtlsdr` to identify which RTL-SDR device you wish to use. If you have only one RTL-SDR device installed, the index will most likely be 0.
+
+## `dbGain` - PGA gain, in decibels
+
+This gain factor is set for the RTL-SDR device on startup. A list of valid gain factors is printed out at startup. In the event you pick a gain that isn't exactly valid, the next closest gain will be chosen (and the real value is printed to the console).
+
+## `sampleRateHz` - The Sample Rate, in Hertz
+
+The sample rate at which the spectrum will be sampled. This represents the bandwidth of the 'broadband' sample of the spectrum. This factor impacts the filter kernel's structure, so tune it carefully (and make sure you update your filter kernel).
+
+## `centerFreqHz` - The RF Tuner Center Frequency in Hertz
+
+This is the center frequency the RF tuner is set to. If you selected a 1MHz sample rate, and opted to tune to 929500000 Hz, you will be capturing the RF spectrum from 929.0 MHz to 930.0 MHz.
+
+## `nrSampBufs` - The Number of Sample Buffers
+
+MultiFM strives to ensure resource utilization is constant, during operation. The sample buffer pool is allocated at startup to receive samples from the RTL-SDR. All samples pass through a buffer allocated from this pool. `nrSampBufs` allows you to tune the number of sample buffers. This is useful if a system is fast enough to process the input sample stream, but needs a deeper queue to trade-off on latency. For most users, a value of 16 is more than enough.
+
+## `decimationFactor` - Factor to Decimate Broadband spectrum for Narrowband Channels
+
+The `decimationFactor` is an integer value that determines the sample rate of the narrowband channels extracted from the broadband spectrum. The output channel sample rate is simply:
+
+```
+           sampleRateHz
+F_out =  ----------------
+         decimationFactor
+```
+
+So for the above example, the 1MHz sample will be sliced into output channels that are `1MHz/40 = 25kHz`.
+
+This scale factor needs to be selected based on the bandwidth of the output channels, per the Nyquist criterion. For example, if you were decoding FLEX channels, the FCC allocates these channels in 25kHz chunks. This is the "easiest" number to work with then.
+
+## The `channels` Stanza
+
+A channels stanza must be present in a MultiFM configuration. Each channel needs to have its center frequency (`chanCenterFreq` in Hertz) and a destination file (`outFifo`, but the name is misleading: it can be any file) to write to.
+
+# An Example Use Case with `Depager`
+
+Using the above configuration (which comes from `etc/multifm.json`) and the provided sample low-pass filter (`etc/flex_25khz_lpf.json`), we can channelize the RF spectrum, with one output per FLEX channel.
+
+To do this:
+1. Create the output fifos (in this case `/home/pi/ch[0-7].out`). 
+   This is done using the `mkfifo(1)` command. This typically only needs to be done the first time you're running the application, but FIFOs can be put in ephemeral filesystems (like `tempfs`) too. So something as simple as:
+   ```
+   mkfifo /home/pi/ch0.out /home/pi/ch1.out /home/pi/ch2.out /home/pi/ch3.out /home/pi/ch4.out /home/pi/ch5.out /home/pi/ch6.out /home/pi/ch7.out
+   ```
+   will get you where you want to be.
+
+2. Start MultiFM.
+   ```
+   multifm etc/multifm.json etc/flex_25khz_lpf.json
+   ```
+   MultiFM will now wait for processes to connect to the FIFOs.
+
+3. Start Depager. For each channel you wish to decode (in this case, all channels specified in `etc/multifm.json`), you'll need to specify a command line like:
+   ```
+   depager -D 25 -I 16 -F etc/resampler_filter.json -S 25000 -f 929612500 /home/pi/ch0.out
+   ```
+   For more information on the command line arguments for depager, see [how to use Depager](https://github.com/pvachon/tsl-sdr/wiki/Using-Depager-with-RTL_FM-or-GQRX).
+
+In this example, the Depager instances will just dump their messages to `stdout`. Error messages and warnings are dumped to `stderr`. Doing anything further with the messages is an exercise for the reader.
+
+# Creating a Filter Kernel
+
+The sample FLEX filter kernel was designed using the DSP Toolbox in MATLAB. TODO: provide a bit more guidance.
