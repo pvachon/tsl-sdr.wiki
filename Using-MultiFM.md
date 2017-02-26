@@ -114,6 +114,7 @@ A channels stanza must be present in a MultiFM configuration. Each channel needs
 Using the above configuration (which comes from `etc/multifm.json`) and the provided sample low-pass filter (`etc/flex_25khz_lpf.json`), we can channelize the RF spectrum, with one output per FLEX channel.
 
 To do this:
+
 1. Create the output fifos (in this case `/home/pi/ch[0-7].out`). 
    This is done using the `mkfifo(1)` command. This typically only needs to be done the first time you're running the application, but FIFOs can be put in ephemeral filesystems (like `tempfs`) too. So something as simple as:
    ```
