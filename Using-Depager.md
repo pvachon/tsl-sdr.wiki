@@ -36,6 +36,7 @@ Depager expects information about the input sample stream, the center frequency 
 * `-F [filter file]` The filter definition, which can be generated using `scripts/design_interpolation_filter.py`.
 * `-S [input sample rate]` The input sample rate of the provided sample source
 * `-f [center frequency]` The actual center frequency of the pager channel (for housekeeping only)
+* `-i` Invert input samples. This works around `rtl_fm` and other tools that don't correct the phase of the downsampled signal.
 
 The final argument is always the source of the samples. This could be a file or a FIFO.
 
