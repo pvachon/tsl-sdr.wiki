@@ -142,6 +142,7 @@ Depager takes several arguments:
  * `-b` Enable the DC blocker filter. You probably don't want to do this.
  * `-o [file]` Specify the output file. If this is not provided, it's assumed you want to write to stdout.
  * `-c` If specified, create the output file. Optional, ignored if `-o` isn't specified.
+ * `-i` If specified, invert the input sample stream values. This is a workaround for buggy DSP front-ends. If you're using `rtl_fm`, there's a good chance you'll need this flag.
 
 The final argument is the sample source. This is any UNIX file (so can be a fifo, for example). The input
 samples are 16-bit signed integers of the sample rate specified in the command line.
