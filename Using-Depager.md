@@ -54,7 +54,9 @@ When you select 'UDP' as the output target for GQRX, you should start seeing pag
 Using Depager with RTL_FM is similar to working with GQRX. However, instead of invoking netcat, you can invoke RTL_FM directly:
 
 ```
-rtl_fm -f 929.8375M -s 25000 -p -19 | depager -D 25 -I 16 -F etc/resampler_filter.json -S 25000 -f 929837500 /dev/stdin
+rtl_fm -f 929.8375M -s 25000 -p -19 | depager -i -D 25 -I 16 -F etc/resampler_filter.json -S 25000 -f 929837500 /dev/stdin
 ```
+
+Note the additional `-i` flag passed to depager. This is used to work around how `rtl_fm` handles phase information.
 
 The details of using RTL_FM are beyond the scope of this guide, but have a look at [the rtl_fm guide](http://kmkeen.com/rtl-demod-guide/) for more information.
