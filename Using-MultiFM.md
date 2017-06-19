@@ -70,14 +70,31 @@ The following is the sample configuration we're going to work from.
   ]
 }
 ```
+## `device` Stanza
+The mandatory parameter that always must be present is `type`. As of today, we only support `type` being set to `rtlsdr`, but this will change in the near future.
 
-## `deviceIndex` - the Device ID
+### Configuration options for an RTL-SDR
+These are the main configuration options for an RTL-SDR receiver.
+
+#### `deviceIndex` - the Device ID
 
 This is used by `librtlsdr` to identify which RTL-SDR device you wish to use. If you have only one RTL-SDR device installed, the index will most likely be 0.
 
-## `dbGain` - PGA gain, in decibels
+#### `dBGainLNA` - LNA gain, in decibels
 
-This gain factor is set for the RTL-SDR device on startup. A list of valid gain factors is printed out at startup. In the event you pick a gain that isn't exactly valid, the next closest gain will be chosen (and the real value is printed to the console).
+This gain factor is set for the RTL-SDR device's LNA on startup. A list of valid gain factors is printed out at startup. In the event you pick a gain that isn't exactly valid, the next closest gain will be chosen (and the real value is printed to the console).
+
+#### `dBGainIF` - Intermediate Frequency signal gain
+> Note: This only applies to the Elonics E4000 receiver
+
+The amplifier chain before digitization in the Elonics E4000 provides for some amplification of the IF signal. This sets this gain factor. If you do not have an E4000 receiver, this value is ignored. This value is specified in Decibels.
+
+#### Additional RTL-SDR Parameters
+Many of these parameters should only be used by trained professionals (or those who play them on TV).
+
+  * `ppmCorrection` (integer): The PPM correction coefficient to be applied to the oscillator in the RTL-SDR.
+  * `iqDumpFile` (integer): A file to dump the raw, unprocessed samples to, before processing them. Use this for debugging only.
+  * `sdrTestMode` (boolean): Specify whether or not the SDR should be put in counter test mode. Not useful unless you know exactly what this does.
 
 ## `sampleRateHz` - The Sample Rate, in Hertz
 
