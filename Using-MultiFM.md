@@ -28,8 +28,11 @@ The following is the sample configuration we're going to work from.
 
 ```
 {
-  "deviceIndex" : 0,
-  "dBGain" : 10.0,
+  "device" : {
+    "type" : "rtlsdr",
+    "deviceIndex" : 0,
+    "dBGainLNA" : 10.0
+  },
   "sampleRateHz" : 1000000,
   "centerFreqHz" : 929500000,
   "nrSampBufs" : 16,
@@ -124,7 +127,7 @@ This scale factor needs to be selected based on the bandwidth of the output chan
 
 ## The `channels` Stanza
 
-A channels stanza must be present in a MultiFM configuration. Each channel needs to have its center frequency (`chanCenterFreq` in Hertz) and a destination file (`outFifo`, but the name is misleading: it can be any file) to write to.
+A channels stanza must be present in a MultiFM configuration. Each channel needs to have its center frequency (`chanCenterFreq` in Hertz) and a destination file (`outFifo`, but the name is misleading: it can be any file) to write to. A channel also can have a per-channel gain, applied during the filtering stage, specified in decibels with the `dBGain` parameter.
 
 # An Example Use Case with `Depager`
 
