@@ -13,7 +13,8 @@ The TSL currently depends on:
  * Linux
  * ConcurrencyKit (https://github.com/concurrencykit/ck)
  * libjansson (most distributions have a package)
- * librtlsdr (most distributions have a package)
+ * librtlsdr (most distributions have a package) - for RTL-SDR support
+ * libdespairspy (https://github.com/pvachon/despairspy) - for Airspy support
 
 As well, some scripts will use GNUradio (since reimplementing Parks-McClelland
 would be just a waste of time!).
