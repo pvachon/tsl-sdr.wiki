@@ -6,7 +6,7 @@ Some basic optimization has been done for ARM, using NEON primitives to perform 
 
 # Supported SDR Receivers
 
-Currently only the RTL-SDR is supported. This will change soon: Airspy support is underway. Other platforms will be added as requested.
+MultiFM supports both the RTL-SDR and Airspy receivers. Each have slightly different parameters, see the documentation below.
 
 # Starting MultiFM
 
@@ -74,9 +74,36 @@ The following is the sample configuration we're going to work from.
 }
 ```
 ## `device` Stanza
-The mandatory parameter that always must be present is `type`. As of today, we only support `type` being set to `rtlsdr`, but this will change in the near future.
+The mandatory parameter that always must be present in the `device` stanza is `type`. Type can be one of the following:
+
+ * `rtlsdr` for a Realtek RTL2832U
+ * `airspy` for an Airspy or Airspy Mini
+
+### Configuration options for Airspy
+These are the main configuration options for an Airspy receiver.
+
+#### `serialNo` - Device Serial Number
+
+If you want to specify a specific device, if multiple Airspy devices are present, specify its `serialNo`.
+
+#### `lnaGain` - Low-Noise Amplifier (pre-IF) Gain (float)
+
+Set the gain for the Low-Noise Amplifier of the Airspy. In decibels.
+
+#### `vgaGain` - Variable Gain Amplifier (at-IF) Gain (float)
+
+Set the VGA gain for the Airspy. In decibels.
+
+#### `mixerGain` - Mixer Gain (float)
+
+Set the mixer gain for the Airspy. In decibels.
+
+#### `enableBiasTee` - Enable the Bias Tee (boolean)
+
+Set to `true` to enable the Bias Tee, `false` otherwise.
 
 ### Configuration options for an RTL-SDR
+
 These are the main configuration options for an RTL-SDR receiver.
 
 #### `deviceIndex` - the Device ID
@@ -103,6 +130,15 @@ Many of these parameters should only be used by trained professionals (or those 
 
 The sample rate at which the spectrum will be sampled. This represents the bandwidth of the 'broadband' sample of the spectrum. This factor impacts the filter kernel's structure, so tune it carefully (and make sure you update your filter kernel).
 
+This value must be supported by the device. If your device `type` is `airspy`, valid sample rates are:
+
+ * For the Airspy
+    * 2500000
+    * 10000000
+ * For the Airspy Mini
+    * 3000000
+    * 6000000
+
 ## `centerFreqHz` - The RF Tuner Center Frequency in Hertz
 
 This is the center frequency the RF tuner is set to. If you selected a 1MHz sample rate, and opted to tune to 929500000 Hz, you will be capturing the RF spectrum from 929.0 MHz to 930.0 MHz.
@@ -128,6 +164,18 @@ This scale factor needs to be selected based on the bandwidth of the output chan
 ## The `channels` Stanza
 
 A channels stanza must be present in a MultiFM configuration. Each channel needs to have its center frequency (`chanCenterFreq` in Hertz) and a destination file (`outFifo`, but the name is misleading: it can be any file) to write to. A channel also can have a per-channel gain, applied during the filtering stage, specified in decibels with the `dBGain` parameter.
+
+### `chanCenterFreq` - Center frequency of the channel (integer)
+
+The center frequency, in hertz, of this channel.
+
+### `outFifo` - Output demodulated samples target file (string)
+
+The output FIFO/file to write demodulated samples to.
+
+### `dBGain` - Filter gain, in decibels (float)
+
+Gain applied to the filtering stage for the channel. In decibels. Set to 0.0 dB by default.
 
 # An Example Use Case with `Depager`
 
