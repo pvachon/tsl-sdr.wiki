@@ -72,14 +72,14 @@ later file will be taken.
 
 This section describes the configuration keys for MultiFM. These parameters are all mandatory.
  * `device` (object): A device configuration stanza. Specifies how samples will get to MultiFM.
-   * `type` (string): The device type. We only support `rtlsdr` today.
+   * `type` (string): The device type. Currently one of `rtlsdr` or `airspy`.
    * `deviceIndex` (integer): The index of the RTL-SDR device to use. If you have only one device,
    this will be 0.
    * `dbGainLNA` (float): The front-end LNA gain for an RTL-SDR (almost all tuners)
    * `dbGainIF` (float): The front-end LNA gain for an RTL-SDR with the Elonics E4000 tuner
    * `ppmCorrection` (integer): The PPM correction coefficient to be applied to the oscillator in the RTL-SDR.
-   * `iqDumpFile` (integer): A file to dump the raw, unprocessed samples to, before processing them. Use this for debugging only.
-   * `sdrTestMode` (boolean): Specify whether or not the SDR should be put in counter test mode. Not useful unless you know exactly what this does.
+   * `iqDumpFile` (integer): A file to dump the raw, unprocessed samples to, before processing them. Use this for debugging only (only supported by RTL-SDR).
+   * `sdrTestMode` (boolean): Specify whether or not the SDR should be put in counter test mode. Not useful unless you know exactly what this does. RTL-SDR only.
  * `sampleRateHz` (integer): The sample rate, in hertz. This is the "broadband" bandwidth of the SDR.
  * `centerFreqHz` (integer): The center frequency to tune to. This controls the tuner front end.
  * `nrSampBufs` (integer): A tunable number of sample buffers. Usually this needs to be no more than 16.
