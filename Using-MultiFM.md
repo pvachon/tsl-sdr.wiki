@@ -254,4 +254,12 @@ In this example, the Depager instances will just dump their messages to `stdout`
 
 # Creating a Filter Kernel
 
+A filter kernel is simply a JSON file specifying the taps and parameters for a filter. All filters used in MultiFM are FIRs.
+
+## `lpfTaps` - Array of Filter Taps
+
+This is an array of real-valued taps for the low-pass filter. These taps could be generated using GNUradio, MATLAB or other tools that can output to JSON (or text that can be reformatted).
+
+## Sample Kernels
+
 The sample FLEX filter kernel was designed using the DSP Toolbox in MATLAB. TODO: provide a bit more guidance.
