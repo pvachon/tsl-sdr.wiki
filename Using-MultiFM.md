@@ -43,7 +43,7 @@ The decimation factor must always be an integer value.
 
 The following is the sample configuration we're going to work from.
 
-```
+```js
 {
   "device" : {
     "type" : "rtlsdr",
