@@ -27,6 +27,17 @@ In order to perform the decimation process, you must provide a filter kernel. Th
 
 A sample filter kernel is included for resampling from 25kHz to 16kHz (`etc/resampler_filter.json`). A script, `scripts/design_interpolation_filter.py` can help design additional filters. This script uses GNUradio to actually design the filter. The resulting filter definition is dumped to the console, and can be piped to a file for use with depager. Run `scripts/design_interpolation_filter.py` for a list of arguments.
 
+### Depager Filter File
+
+Depager expects a filter specified using the following parameters:
+
+ * `decimate` (integer): The decimation factor. This is used for reference purposes only.
+ * `interpolate` (integer): The interpolation factor. For reference purposes only.
+ * `fractionalBw` (float): The fractional bandwidth. For reference purposes only.
+ * `lpfCoeffs` (array of floats): The coefficients for the low-pass filter for resampling.
+
+This JSON file is loaded and used to parameterize the built-in rational resampler.
+
 # Configuring Depager
 
 Depager expects information about the input sample stream, the center frequency of the pager stream (this is for reference only), and the source for the raw input samples. For most users, the basic arguments will be:
@@ -61,3 +72,10 @@ rtl_fm -f 929.8375M -s 25000 -p -19 | depager -i -D 25 -I 16 -F etc/resampler_fi
 Note the additional `-i` flag passed to depager. This is used to work around how `rtl_fm` handles phase information.
 
 The details of using RTL_FM are beyond the scope of this guide, but have a look at [the rtl_fm guide](http://kmkeen.com/rtl-demod-guide/) for more information.
+
+### Limitations
+
+ * Depager probably doesn't support non-roman character sets correctly
+ * Depager probably has bugs with some types of long CAPCODES
+ * Depager doesn't have the ability (yet) to bypass the polyphase rational resampler
+ * Depager doesn't provide a machine-readable way to get error metrics, yet.
