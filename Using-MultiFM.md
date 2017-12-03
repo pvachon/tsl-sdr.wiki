@@ -26,6 +26,17 @@ In this case, the configuration is split into two files (multifm.json with the r
 
 MultiFM takes a filter kernel, applies it to a wideband stream of samples, decimating the results. This section needs to be fleshed out a lot more.
 
+# Output Format
+
+MultiFM outputs PCM samples on multiple output files (specified in the configuration; see below). These samples are 16-bit signed integers, in the endianess of the machine you are running on. The output sample rate is equal to the input sample rate divided by the decimation factor. 
+
+As a worked example:
+* Input sample rate is 1MHz (1 000 000 Hz)
+* Decimation Factor is 40
+* Output sample rate would be 25 kHz (25 000 Hz).
+
+The decimation factor must always be an integer value.
+
 # Annotated Example Configuration
 
 The following is the sample configuration we're going to work from.
