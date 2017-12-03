@@ -13,8 +13,12 @@ The TSL currently depends on:
  * Linux
  * ConcurrencyKit (https://github.com/concurrencykit/ck)
  * libjansson (most distributions have a package)
- * librtlsdr (most distributions have a package) - for RTL-SDR support
- * libdespairspy (https://github.com/pvachon/despairspy) - for Airspy support
+ * librtlsdr (most distributions have a package) - for RTL-SDR support - optional
+ * libdespairspy (https://github.com/pvachon/despairspy) - for Airspy support - optional
+ * libuhd (https://files.ettus.com/manual/index.html) - for USRP support - optional
+
+Of course, you need at least one data source, so if you don't have at least one of the above driver libraries
+you'll be limited in how you can use MultiFM.
 
 As well, some scripts will use GNUradio (since reimplementing Parks-McClelland
 would be just a waste of time!).
