@@ -143,6 +143,11 @@ Many of these parameters should only be used by trained professionals (or those 
   * `ppmCorrection` (integer): The PPM correction coefficient to be applied to the oscillator in the RTL-SDR.
   * `iqDumpFile` (integer): A file to dump the raw, unprocessed samples to, before processing them. Use this for debugging only.
   * `sdrTestMode` (boolean): Specify whether or not the SDR should be put in counter test mode. Not useful unless you know exactly what this does.
+ * `enableDCBlocker` (boolean): Enables a DC block filter on each output stream. You typically don't
+   want this. The filter is a simple differentiator + leaky integrator, with noise steering.
+ * `dcBlockerPole` (float): The value for the leaky integrator's sole pole.
+
+Don't use these options unless you know exactly what you're doing, they can really adversely affect the functionality of the program.
 
 ### Configuration options for USRP
 
