@@ -232,6 +232,18 @@ The output FIFO/file to write demodulated samples to.
 
 Gain applied to the filtering stage for the channel. In decibels. Set to 0.0 dB by default.
 
+## Sample Configurations
+
+Sample configuration files for various uses (and SDRs) can be found in the `etc/` directory of the source distribution. These configurations attempt to be benign (i.e. not damage your receiver), but before blindly using a configuration please ensure that it does match the hardware setup you're trying to use.
+
+ * `multifm.json` - simple configuration for receiving multiple channels with an RTL-SDR.
+ * `multifm_1ch.json` - simple configuration for receiving a single channel with an RTL-SDR.
+ * `multifm_airspy.json` - simple configuration for receiving a single channel with an Airspy Mini.
+ * `multifm_usrp.json` - simple configuration for receiving a single channel with a USRP B210.
+ * `flex_25khz_lpf.json` - 25kHz wide filter (w/ Hamming window), for 1MHz sample rate (RTL-SDR and others)
+ * `flex_25khz_lpf_3mhz.json` - 25kHz wide filter (w/ Hamming window), for 3MHz sample rate (Airspy Mini)
+ * `resampler_filter.json` - filter for resampling a 25kHz channel to a 16kHz channel (for use with `depager`).
+
 # An Example Use Case with `Depager`
 
 Using the above configuration (which comes from `etc/multifm.json`) and the provided sample low-pass filter (`etc/flex_25khz_lpf.json`), we can channelize the RF spectrum, with one output per FLEX channel.
