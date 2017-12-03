@@ -1,5 +1,3 @@
-# Introduction
-
 This tutorial describes how to use Depager with GQRX, GNUradio or rtl_fm. The tutorial makes the following assumptions:
 * You have installed GNUradio/GQRX or rtl_fm
 * You are familiar with the UNIX command line
