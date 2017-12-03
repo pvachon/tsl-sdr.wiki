@@ -7,9 +7,11 @@ Some basic optimization has been done for ARM, using NEON primitives to perform 
 # Supported SDR Receivers
 
 MultiFM supports the following SDRs:
+
 * RTL-SDR 
 * Airspy (Mini and original)
 * USRP (tested with a B210, should work with others)
+
 Each have slightly different parameters, see the documentation below.
 
 # Starting MultiFM
