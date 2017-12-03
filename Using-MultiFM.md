@@ -6,7 +6,11 @@ Some basic optimization has been done for ARM, using NEON primitives to perform 
 
 # Supported SDR Receivers
 
-MultiFM supports both the RTL-SDR and Airspy receivers. Each have slightly different parameters, see the documentation below.
+MultiFM supports the following SDRs:
+* RTL-SDR 
+* Airspy (Mini and original)
+* USRP (tested with a B210, should work with others)
+Each have slightly different parameters, see the documentation below.
 
 # Starting MultiFM
 
@@ -78,6 +82,7 @@ The mandatory parameter that always must be present in the `device` stanza is `t
 
  * `rtlsdr` for a Realtek RTL2832U
  * `airspy` for an Airspy or Airspy Mini
+ * `usrp` for a USRP of any sort
 
 ### Configuration options for Airspy
 These are the main configuration options for an Airspy receiver.
@@ -125,6 +130,38 @@ Many of these parameters should only be used by trained professionals (or those 
   * `ppmCorrection` (integer): The PPM correction coefficient to be applied to the oscillator in the RTL-SDR.
   * `iqDumpFile` (integer): A file to dump the raw, unprocessed samples to, before processing them. Use this for debugging only.
   * `sdrTestMode` (boolean): Specify whether or not the SDR should be put in counter test mode. Not useful unless you know exactly what this does.
+
+### Configuration options for USRP
+
+These are the main configuration options for USRP radios used with MultiFM.
+
+#### `deviceId` - UHD Device Identifier String
+
+This is the string used to identify (and possibly connect) to a USRP to be used by MultiFM. This string's format is based on the expected identifier format for libuhd - see [the official libuhd documentation](https://files.ettus.com/manual/page_identification.html) for more details on how to identify your device.
+
+#### `channelId` - Device Channel ID
+
+If the device has multiple channels, this is a numeric value to specify which channel to use. For example, to use channel RF A of a USRP B210, you would specify the value `0`.
+
+#### `antenna` - Device Antenna ID
+
+If your device has more than one antenna port, this option is a string that identifies the specific antenna. For example, to use the RF A TX/RX port on a USRP B210 you would specify this value as `"TX/RX"`.
+
+#### `gain` - Stanza Containing array of Gains
+
+This stanza contains a list of JSON objects defining the gain for the channel in use. These gains are specified as follows:
+* `name` - the name of the gain, this maps directly to what UHD expects for a gain name.
+* `dBValue` - the value of the gain, in decibels
+
+The specific names and values of gains for a USRP can be found on the specific [device documentation page](https://files.ettus.com/manual/page_devices.html) on the Ettus website.
+
+##### Example Gain Specification:
+
+```js
+"gain" : [
+  { "name" : "PGA", "dBValue" : 14.4 }
+]
+```
 
 ## `sampleRateHz` - The Sample Rate, in Hertz
 
