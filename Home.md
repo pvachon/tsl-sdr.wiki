@@ -64,9 +64,12 @@ is fixed point. Some functions make use of NEON intrinsics when built for ARM.
 
 ## Depager
 
-Depager is designed to take a PCM stream of FLEX data, and decode the pages
-contained therein. Depager will yield the pages as JSON objects, which then can
-be further postprocessed as you see fit.
+Depager is designed to take a PCM stream of demodulated but undecoded FLEX or POCSAG
+data, and decode the pages contained therein. Depager will yield the pages as JSON 
+objects, which then can be further postprocessed as you see fit.
+
+Depager supports FLEX (1600, 3200, 6400 baud) and POCSAG (512, 1200, 2400 baud)
+reception.
 
 ## Resampler
 
