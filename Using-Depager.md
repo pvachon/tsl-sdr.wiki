@@ -5,7 +5,7 @@ This tutorial describes how to use Depager with GQRX, GNUradio or rtl_fm. The tu
 
 # Theory of Operation
 
-Depager expects the input sample stream to be a stream of 16-bit signed PCM samples. Once you get the sample stream to this state, Depager has the ability to resample the input stream to be the required 16kHz sample rate needed for FLEX decoding.
+Depager expects the input sample stream to be a stream of 16-bit signed PCM samples. Once you get the sample stream to this state, Depager has the ability to resample the input stream to be the required 16kHz sample rate needed for FLEX decoding, or the 38.4kHz needed for POCSAG decoding.
 
 The resampler in Depager is a polyphase rational resampler. This means that the target sample rate must be described as a multiplication by an integer factor by the input sample rate, and a division by another integer factor, i.e.:
 
@@ -18,6 +18,12 @@ F_out =  ------------------
 For example, if your input sample rate is 48kHz, and the desired output sample rate is 16kHz, the interpolation factor will be 16, while the decimation factor will be 48, since `16 * 48000/48 = 16000`.
 
 When you are configuring Depager, you need to specify the interpolation factor (`-I`) and your decimation factor (`-D`) on the command line, so it knows what to expect.
+
+### A worked POCSAG example
+
+POCSAG has 3 baud rates it supports: 512bps, 1200bps and 2400bps. In order to support the eye detection and blind decimation used by Depager, you need to select a PCM sample rate that is evenly divisible by all 3 of those values. Depager expects, all said and done, that the sample rate the PCM module will see is 38.4kHz.
+
+Assuming you're using `multifm`, you might want your output sample stream to be arriving at 24kHz. An easy way to do this, when using RTL-SDR, is to set your input sample rate to 1.2MHz in multifm, then decimate each channel by 50x, to get to 24kHz. Then, for depager you'd want to interpolate by a factor of 56 and then downsample by a factor of 35. This gives 24kHz * (56/35) = 38.4 kHz.
 
 ## The Filter
 
@@ -40,6 +46,7 @@ This JSON file is loaded and used to parameterize the built-in rational resample
 
 Depager expects information about the input sample stream, the center frequency of the pager stream (this is for reference only), and the source for the raw input samples. For most users, the basic arguments will be:
 
+* `-m [receive mode]` - specify the protocol to receive. This is one of FLEX or POCSAG, depending on the pager type you want to receive.
 * `-D [decimation]` The decimation factor
 * `-I [interpolation]` The interpolation factor
 * `-F [filter file]` The filter definition, which can be generated using `scripts/design_interpolation_filter.py`.
@@ -54,17 +61,17 @@ The final argument is always the source of the samples. This could be a file or 
 GQRX has the ability to export filtered PCM samples over UDP. If you were doing this just from localhost, you can use netcat to grab the samples and pump them out to stdout. Assuming that you've configured GQRX to output its demodulated audio stream as a 48kHz sample stream, and that the samples are to be sent to UDP port 7355, you could invoke depager as follows:
 
 ```
-nc -l -u localhost 7355 | depager -D 48 -I 16 -F etc/resampler_filter.json -S 48000 -f 931937500 /dev/stdin
+nc -l -u localhost 7355 | depager -m FLEX -D 48 -I 16 -F etc/resampler_filter.json -S 48000 -f 931937500 /dev/stdin
 ```
 
-When you select 'UDP' as the output target for GQRX, you should start seeing pages being decoded. Make sure you have set a 25kHz wide filter with NFM demodulation for this to work correctly, though.
+When you select 'UDP' as the output target for GQRX, you should start seeing pages being decoded. Make sure you have set a 25kHz wide filter with NFM demodulation for this to work correctly.
 
 # Sourcing Demodulated Samples from `rtl_fm`
 
 Using Depager with RTL_FM is similar to working with GQRX. However, instead of invoking netcat, you can invoke RTL_FM directly:
 
 ```
-rtl_fm -f 929.8375M -s 25000 -p -19 | depager -i -D 25 -I 16 -F etc/resampler_filter.json -S 25000 -f 929837500 /dev/stdin
+rtl_fm -f 929.8375M -s 25000 -p -19 | depager -m FLEX -i -D 25 -I 16 -F etc/resampler_filter.json -S 25000 -f 929837500 /dev/stdin
 ```
 
 Note the additional `-i` flag passed to depager. This is used to work around how `rtl_fm` handles phase information.
