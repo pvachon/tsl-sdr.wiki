@@ -1,4 +1,4 @@
-Welcome to the wiki for TSL-SDR, MultiFM and Depager. This is intended to guide you on how to build, configure and use these tools for your signal listening workflow.
+Welcome to the wiki for TSL-SDR, MultiFM and Decoder. This is intended to guide you on how to build, configure and use these tools for your signal listening workflow.
 
 # Building
 
@@ -23,7 +23,7 @@ you'll be limited in how you can use MultiFM.
 As well, some scripts will use GNUradio (since reimplementing Parks-McClelland
 would be just a waste of time!).
 
-If you're deploying MultiFM or Depager to an embedded device (such as a Raspberry Pi), you do not need to have GNUradio or similar present.
+If you're deploying MultiFM or Decoder to an embedded device (such as a Raspberry Pi), you do not need to have GNUradio or similar present.
 
 ### On Debian/Raspbian/Ubuntu
 To perform the minimal build:
@@ -47,7 +47,7 @@ To perform the minimal build:
    ./waf configure && ./waf build
    ```
 
-This will leave you with `multifm` and `depager` in `build/release/bin`.
+This will leave you with `multifm` and `decoder` in `build/release/bin`.
 
 # Tools
 
@@ -62,13 +62,13 @@ spaced narrowband channels. MultiFM is optimized for environments with relativel
 limited compute resources. Almost every step of the signal processing chain is
 is fixed point. Some functions make use of NEON intrinsics when built for ARM.
 
-## Depager
+## Decoder
 
-Depager is designed to take a PCM stream of demodulated but undecoded FLEX or POCSAG
-data, and decode the pages contained therein. Depager will yield the pages as JSON 
+Decoder is designed to take a PCM stream of demodulated but undecoded AIS, FLEX or POCSAG
+data, and decode any messages detected. Decoder will yield the raw messages as JSON 
 objects, which then can be further postprocessed as you see fit.
 
-Depager supports FLEX (1600, 3200, 6400 baud) and POCSAG (512, 1200, 2400 baud)
+Decoder supports AIS, FLEX (1600, 3200, 6400 baud) and POCSAG (512, 1200, 2400 baud)
 reception.
 
 ## Resampler
