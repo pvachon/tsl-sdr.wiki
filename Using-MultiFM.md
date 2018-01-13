@@ -240,9 +240,9 @@ Sample configuration files for various uses (and SDRs) can be found in the `etc/
  * `multifm_usrp.json` - simple configuration for receiving a single channel with a USRP B210.
  * `flex_25khz_lpf.json` - 25kHz wide filter (w/ Hamming window), for 1MHz sample rate (RTL-SDR and others)
  * `flex_25khz_lpf_3mhz.json` - 25kHz wide filter (w/ Hamming window), for 3MHz sample rate (Airspy Mini)
- * `resampler_filter.json` - filter for resampling a 25kHz channel to a 16kHz channel (for use with `depager`).
+ * `resampler_filter.json` - filter for resampling a 25kHz channel to a 16kHz channel (for use with `decoder`).
 
-# An Example Use Case with `Depager`
+# An Example Use Case with `Decoder`
 
 Using the above configuration (which comes from `etc/multifm.json`) and the provided sample low-pass filter (`etc/flex_25khz_lpf.json`), we can channelize the RF spectrum, with one output per FLEX channel.
 
@@ -261,13 +261,13 @@ To do this:
    ```
    MultiFM will now wait for processes to connect to the FIFOs.
 
-3. Start Depager. For each channel you wish to decode (in this case, all channels specified in `etc/multifm.json`), you'll need to specify a command line like:
+3. Start Decoder. For each channel you wish to decode (in this case, all channels specified in `etc/multifm.json`), you'll need to specify a command line like:
    ```
-   depager -D 25 -I 16 -F etc/resampler_filter.json -S 25000 -f 929612500 /home/pi/ch0.out
+   decoder -D 25 -I 16 -F etc/resampler_filter.json -S 25000 -f 929612500 /home/pi/ch0.out
    ```
-   For more information on the command line arguments for depager, see [how to use Depager](https://github.com/pvachon/tsl-sdr/wiki/Using-Depager-with-RTL_FM-or-GQRX).
+   For more information on the command line arguments for decoder, see [how to use Decoder](https://github.com/pvachon/tsl-sdr/wiki/Using-Decoder-with-RTL_FM-or-GQRX).
 
-In this example, the Depager instances will just dump their messages to `stdout`. Error messages and warnings are dumped to `stderr`. Doing anything further with the messages is an exercise for the reader.
+In this example, the Decoder instances will just dump their messages to `stdout`. Error messages and warnings are dumped to `stderr`. Doing anything further with the messages is an exercise for the reader.
 
 # Creating a Filter Kernel
 
