@@ -1,5 +1,7 @@
 Welcome to the wiki for TSL-SDR, MultiFM and Decoder. This is intended to guide you on how to build, configure and use these tools for your signal listening workflow.
 
+These are libraries intended to work with the TSL that provide DSP capabilities.
+
 # Building
 
 You will need Python installed. Invoke `./waf configure` to configure the build,
@@ -12,6 +14,7 @@ The applications will end up in `build/release/bin`. Just invoke them in the usu
 The TSL currently depends on:
  * Linux
  * ConcurrencyKit (https://github.com/concurrencykit/ck)
+ * The Standard Library (TSL) (https://github.com/pvachon/tsl)
  * libjansson (most distributions have a package)
  * librtlsdr (most distributions have a package) - for RTL-SDR support - optional
  * libdespairspy (https://github.com/pvachon/despairspy) - for Airspy support - optional
@@ -40,7 +43,14 @@ To perform the minimal build:
    ./configure && make && sudo make install
    ```
 
-3. Check out tsl-sdr:
+3. Install TSL:
+   ```
+   git clone https://github.com/pvachon/tsl.git
+   cd tsl
+   ./waf configure && ./waf build install
+   ```
+
+3. Build the tsl-sdr:
    ```
    git clone https://github.com/pvachon/tsl-sdr.git
    cd tsl-sdr
