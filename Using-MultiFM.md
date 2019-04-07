@@ -2,6 +2,8 @@ MultiFM is a fairly complex tool for building channelizing radio front-ends. Giv
 
 Some basic optimization has been done for ARM, using NEON primitives to perform some compute-intensive actions (i.e. around the filtering operation and data ingest). There are plenty of opportunities to improve on this, though. All operations in MultiFM (except for the `atan2(3)` operation performed in FM demodulation) are done using fixed point arithmetic.
 
+Any configuration for MultiFM requires a valid set of channels to slice the spectrum into, plus a low pass filter, designed to prevent aliasing during decimation. See [this page](https://github.com/pvachon/tsl-sdr/wiki/Creating-an-FIR-for-MultiFM) for details on designing and creating the configuration for such a filter.
+
 # Supported SDR Receivers
 
 MultiFM supports the following SDRs:
@@ -275,8 +277,8 @@ A filter kernel is simply a JSON file specifying the taps and parameters for a f
 
 ## `lpfTaps` - Array of Filter Taps
 
-This is an array of real-valued taps for the low-pass filter. These taps could be generated using GNUradio, MATLAB or other tools that can output to JSON (or text that can be reformatted).
+This is an array of real-valued taps for the low-pass filter. These taps could be generated using GNUradio, MATLAB or other tools that can output to JSON (or text that can be reformatted). See [this page](https://github.com/pvachon/tsl-sdr/wiki/Creating-an-FIR-for-MultiFM) for more information on designing these low-pass filters.
 
 ## Sample Kernels
 
-The sample FLEX filter kernel was designed using the DSP Toolbox in MATLAB. TODO: provide a bit more guidance.
+The sample FLEX filter kernel was designed using the DSP Toolbox in MATLAB. TODO: provide a tutorial on how to use the DSP Toolbox filter designer.
