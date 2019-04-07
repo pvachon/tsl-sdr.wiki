@@ -267,7 +267,7 @@ To do this:
    ```
    decoder -D 25 -I 16 -F etc/resampler_filter.json -S 25000 -f 929612500 /home/pi/ch0.out
    ```
-   For more information on the command line arguments for decoder, see [how to use Decoder](https://github.com/pvachon/tsl-sdr/wiki/Using-Decoder-with-RTL_FM-or-GQRX).
+   For more information on the command line arguments for decoder, see [how to use Decoder](https://github.com/pvachon/tsl-sdr/wiki/Using-Decoder).
 
 In this example, the Decoder instances will just dump their messages to `stdout`. Error messages and warnings are dumped to `stderr`. Doing anything further with the messages is an exercise for the reader.
 
