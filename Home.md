@@ -4,10 +4,28 @@ These are libraries intended to work with the TSL that provide DSP capabilities.
 
 # Building
 
-You will need Python installed. Invoke `./waf configure` to configure the build,
-and `./waf build` to build the tools.
+Please install CMake. Most repos have a package. As well, you'll likely want
+at least one of the following RF interface libraries:
+ * `librtlsdr`for RTL-SDR (known as `librtlsdr0` in Debian variants)
+ * `libuhd` for USRP (known as `libuhd003` in Debian variants)
+ * `libdespairspy` for Airspy (find it [here](https://github.com/pvachon/despairspy)).
 
-The applications will end up in `build/release/bin`. Just invoke them in the usual way.
+Simply create a directory inside the project, e.g. `build`, change to that directory
+and instruct CMake to do its thing. Simply:
+```
+git clone https://github.com/pvachon/tsl-sdr
+mkdir tsl-sdr/build
+cd tsl-sdr/build
+cmake -DCMAKE_BUILD_TYPE=Release ..
+make
+sudo make install
+```
+
+You an optionally skip the `make` steps and invoke `cpack`. This will generate a Debian
+package for your convenience. Simply install this with `dpkg -I tsl-sdr-*.dpkg`.
+
+All the applications from `tsl-sdr` should now be installed in `/usr/local/bin` if all went
+well.
 
 ## Dependencies
 
@@ -33,31 +51,24 @@ To perform the minimal build:
 
 1. Install Build Dependencies from `apt`:
    ```
-   sudo apt-get install build-essential git librtlsdr-dev libjansson-dev
+   sudo apt-get install build-essential git libck-dev librtlsdr-dev libjansson-dev
    ```
 
-2. Build ConcurrencyKit:
-   ```
-   git clone https://github.com/concurrencykit/ck.git
-   cd ck
-   ./configure && make && sudo make install
-   ```
-
-3. Install TSL:
-   ```
-   git clone https://github.com/pvachon/tsl.git
-   cd tsl
-   ./waf configure && ./waf build install
-   ```
+2. Build and Install the TSL. See the [TSL README](https://github.com/pvachon/tsl/blob/master/README.md#building) for details.
 
 3. Build the tsl-sdr:
    ```
-   git clone https://github.com/pvachon/tsl-sdr.git
-   cd tsl-sdr
-   ./waf configure && ./waf build
+   git clone https://github.com/pvachon/tsl-sdr
+   mkdir tsl-sdr/build
+   cd tsl-sdr/build
+   cmake -DCMAKE_BUILD_TYPE=Release ..
+   make
+   sudo make install
    ```
 
-This will leave you with `multifm` and `decoder` in `build/release/bin`.
+This will leave you with `multifm`, `resampler` and `decoder` in `/usr/local/bin`.
+
+Note that both the TSL and TSL-SDR can easily be built as `dpkg` packages using `cpack`. Once you have the `tsl-sdr` package, you can simply install it on your target machine. The `tsl-dev` package is not required for deployment, only for building.
 
 # Tools
 
