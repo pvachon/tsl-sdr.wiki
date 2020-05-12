@@ -4,10 +4,10 @@ These are libraries intended to work with the TSL that provide DSP capabilities.
 
 # Building
 
-Please install CMake. Most repos have a package. As well, you'll likely want
+Please install CMake. Most distros have a package. As well, you'll likely want
 at least one of the following RF interface libraries:
- * `librtlsdr`for RTL-SDR (known as `librtlsdr0` in Debian variants)
- * `libuhd` for USRP (known as `libuhd003` in Debian variants)
+ * `librtlsdr`for RTL-SDR (known as `librtlsdr0` in Debian variants, `librtlsdr-dev` to compile)
+ * `libuhd` for USRP (known as `libuhd003` in Debian variants, `libuhd-dev` to compile)
  * `libdespairspy` for Airspy (find it [here](https://github.com/pvachon/despairspy)).
 
 Simply create a directory inside the project, e.g. `build`, change to that directory
